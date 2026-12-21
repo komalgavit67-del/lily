@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy 21st Birthday</title>
+  <title>Happy 21st Birthday — lily.3d</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -15,8 +15,8 @@
       --bg: #050507;
       --ivory: #fff5f8;
       --pearl: #ffe0ea;
-      --blush: #f3a6bc;
-      --muted: rgba(255, 255, 255, 0.24);
+      --blush: #ff9ebb;
+      --muted: rgba(255, 255, 255, 0.28);
     }
 
     * {
@@ -37,19 +37,25 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    #scene {
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #fw-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      display: block;
-      z-index: 1;
+      pointer-events: none;
+      z-index: 2;
     }
 
     /* Subtle corner code-interface metadata */
     .hud {
       position: fixed;
-      z-index: 3;
+      z-index: 5;
       pointer-events: none;
       font-family: 'JetBrains Mono', monospace;
       font-size: clamp(10px, 1.05vw, 12px);
@@ -79,10 +85,10 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: rgba(243, 166, 188, 0.65);
+      background: rgba(255, 158, 187, 0.7);
       margin-right: 8px;
       vertical-align: middle;
-      box-shadow: 0 0 8px rgba(243, 166, 188, 0.5);
+      box-shadow: 0 0 8px rgba(255, 158, 187, 0.55);
       animation: pulseDot 2.4s ease-in-out infinite;
     }
 
@@ -91,11 +97,35 @@
       50% { opacity: 1; transform: scale(1.1); }
     }
 
+    /* Opening close-up "i love you" */
+    .opening-hero {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    .opening-hero span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.6rem, 3.8vw, 3.2rem);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: #fff5f8;
+      text-shadow:
+        0 0 18px rgba(255, 158, 187, 0.85),
+        0 0 42px rgba(255, 224, 234, 0.45);
+    }
+
     /* Final Birthday Reveal Overlay */
     .birthday-overlay {
       position: fixed;
       inset: 0;
-      z-index: 2;
+      z-index: 4;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -113,9 +143,9 @@
       font-size: clamp(11px, 1.3vw, 13px);
       letter-spacing: 0.28em;
       text-transform: uppercase;
-      color: rgba(255, 224, 234, 0.78);
+      color: rgba(255, 224, 234, 0.82);
       margin-bottom: clamp(10px, 2vh, 18px);
-      text-shadow: 0 0 18px rgba(243, 166, 188, 0.38);
+      text-shadow: 0 0 18px rgba(255, 158, 187, 0.4);
     }
 
     .birthday-title {
@@ -128,8 +158,8 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 0 28px rgba(245, 211, 166, 0.32))
-              drop-shadow(0 0 60px rgba(243, 166, 188, 0.26));
+      filter: drop-shadow(0 0 28px rgba(245, 211, 166, 0.34))
+              drop-shadow(0 0 60px rgba(255, 158, 187, 0.28));
     }
 
     .birthday-subtitle {
@@ -138,7 +168,7 @@
       font-size: clamp(11px, 1.4vw, 14px);
       font-weight: 400;
       letter-spacing: 0.14em;
-      color: rgba(255, 245, 248, 0.66);
+      color: rgba(255, 245, 248, 0.68);
     }
 
     /* Replay Button */
@@ -146,17 +176,17 @@
       position: fixed;
       right: clamp(18px, 3vw, 32px);
       bottom: clamp(18px, 3vh, 30px);
-      z-index: 4;
+      z-index: 6;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 9px 16px;
       border-radius: 999px;
       border: 1px solid rgba(255, 224, 234, 0.24);
-      background: rgba(12, 10, 14, 0.68);
+      background: rgba(12, 10, 14, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      color: rgba(255, 245, 248, 0.84);
+      color: rgba(255, 245, 248, 0.85);
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       letter-spacing: 0.12em;
@@ -175,9 +205,9 @@
     }
 
     .replay-btn:hover {
-      border-color: rgba(245, 211, 166, 0.6);
+      border-color: rgba(245, 211, 166, 0.62);
       color: #fff8f5;
-      background: rgba(28, 22, 30, 0.86);
+      background: rgba(28, 22, 30, 0.88);
     }
 
     .replay-btn svg {
@@ -192,11 +222,14 @@
   </style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
+  <div id="webgl-container"></div>
+  <canvas id="fw-canvas"></canvas>
 
-  <div class="hud hud-tl"><span class="hud-dot"></span>init_birthday.exe</div>
-  <div class="hud hud-tr">// 21.0</div>
-  <div class="hud hud-bl" id="statusText">phase_01 :: focus</div>
+  <div class="hud hud-tl"><span class="hud-dot"></span>// lily.3d</div>
+  <div class="hud hud-tr">instances: 12,400+</div>
+  <div class="hud hud-bl" id="statusText">phase_01 :: convergence</div>
+
+  <div class="opening-hero" id="openingHero"><span>i love you</span></div>
 
   <div class="birthday-overlay" id="birthdayOverlay">
     <div class="birthday-eyebrow">// celebrating chapter twenty-one</div>
@@ -212,22 +245,24 @@
     Replay
   </button>
 
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
     (() => {
-      const canvas = document.getElementById('scene');
-      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('webgl-container');
+      const fwCanvas = document.getElementById('fw-canvas');
+      const fwCtx = fwCanvas.getContext('2d');
+      const openingHero = document.getElementById('openingHero');
       const birthdayOverlay = document.getElementById('birthdayOverlay');
       const replayBtn = document.getElementById('replayBtn');
       const statusText = document.getElementById('statusText');
 
-      // --- Timing choreography (seconds) ---
-      const T_OPEN_END = 2.2;      // Hold single close-up "i love you"
-      const T_FORM_END = 6.8;      // Zoom out & coalesce into pixel-sampled lily mosaic
-      const T_ROTATE_END = 11.4;   // Slow 3D sway & shimmering brightness waves
-      const T_REVEAL_DUR = 2.6;    // Zoom out further & reveal Birthday message
-      const T_REVEAL_END = T_ROTATE_END + T_REVEAL_DUR;
+      // --- Timing Choreography (seconds) ---
+      const T_CONV_END = 4.2;     // Opening close-up & particle convergence into 3D lily
+      const T_ORBIT_END = 14.0;   // Slow 3D orbit & gentle close-up glide
+      const T_REVEAL_DUR = 2.6;   // Smooth pullback & Birthday reveal
+      const T_REVEAL_END = T_ORBIT_END + T_REVEAL_DUR;
 
-      // --- Math & Easing ---
+      // --- Easing Helpers ---
       const clamp01 = (v) => Math.max(0, Math.min(1, v));
       const lerp = (a, b, t) => a + (b - a) * t;
       const easeInOutCubic = (t) =>
@@ -235,177 +270,399 @@
       const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
       const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
 
-      function boostColor(r, g, b) {
-        // Gentle brightness & saturation boost so blush pinks, white rims & sage stems glow
-        const avg = (r + g + b) / 3;
-        const sat = 1.18;
-        const bri = 1.14;
-        const nr = Math.min(255, Math.max(0, Math.round((avg + (r - avg) * sat) * bri)));
-        const ng = Math.min(255, Math.max(0, Math.round((avg + (g - avg) * sat) * bri)));
-        const nb = Math.min(255, Math.max(0, Math.round((avg + (b - avg) * sat) * bri)));
-        return { r: nr, g: ng, b: nb, css: `rgb(${nr},${ng},${nb})` };
-      }
+      // --- Three.js Scene Setup ---
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#050507');
+      scene.fog = new THREE.FogExp2('#050507', 0.045);
 
-      // --- Viewport sizing ---
       let width = window.innerWidth;
       let height = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      camera.position.set(0, 1.4, 2.2);
 
-      window.addEventListener('resize', resize);
-      resize();
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height);
+      container.appendChild(renderer.domElement);
 
-      // =========================================================
-      // Pixel-Sampled Micro-Typography Mosaic from ./lily-ref.jpg
-      // =========================================================
-      const PHRASE = 'i love you ';
-      let refImg = null;
-      let cells = [];
-      let mosaicCanvas = document.createElement('canvas');
-      let mosaicCtx = mosaicCanvas.getContext('2d');
-      let mosaicReady = false;
-      let mosaicW = 0;
-      let mosaicH = 0;
+      // --- High-Resolution Offscreen Micro-Typography Texture ---
+      function createTextTexture(phrase = 'i love you', cols = 6, rows = 26) {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 1024;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, c.width, c.height);
 
-      function buildMosaic(img) {
-        // Sample grid dimensions matched to image aspect ratio
-        const aspect = img.naturalWidth / img.naturalHeight;
-        const cols = 78;
-        const rows = Math.round(cols / aspect);
+        const cellW = c.width / cols;
+        const cellH = c.height / rows;
+        g.font = `600 22px 'JetBrains Mono', monospace`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
 
-        // Offscreen sampling canvas
-        const sampleCanvas = document.createElement('canvas');
-        sampleCanvas.width = cols;
-        sampleCanvas.height = rows;
-        const sCtx = sampleCanvas.getContext('2d');
-        sCtx.drawImage(img, 0, 0, cols, rows);
-
-        let imgData;
-        try {
-          imgData = sCtx.getImageData(0, 0, cols, rows).data;
-        } catch (err) {
-          console.warn('Could not read image data:', err);
-          return;
-        }
-
-        // High-res offscreen mosaic canvas for silky 60fps sway/zoom
-        const cellW = 10;
-        const cellH = 11.5;
-        mosaicW = cols * cellW;
-        mosaicH = rows * cellH;
-        mosaicCanvas.width = mosaicW * 2;
-        mosaicCanvas.height = mosaicH * 2;
-        mosaicCtx.setTransform(2, 0, 0, 2, 0, 0);
-        mosaicCtx.clearRect(0, 0, mosaicW, mosaicH);
-        mosaicCtx.font = `600 9.8px 'JetBrains Mono', monospace`;
-        mosaicCtx.textAlign = 'center';
-        mosaicCtx.textBaseline = 'middle';
-
-        cells = [];
-        const cx = mosaicW * 0.5;
-        const cy = mosaicH * 0.34; // hero bloom center
-
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const idx = (y * cols + x) * 4;
-            const r = imgData[idx];
-            const g = imgData[idx + 1];
-            const b = imgData[idx + 2];
-            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-
-            // Skip pure-black background pixels
-            if (lum < 18) continue;
-
-            const ch = PHRASE[(x + y * 3) % PHRASE.length];
-            const boosted = boostColor(r, g, b);
-            const alpha = clamp01(Math.pow(lum / 255, 0.72) * 1.15);
-            const px = (x + 0.5) * cellW;
-            const py = (y + 0.5) * cellH;
-
-            // Pre-render crisp letter into mosaicCanvas with luminance-scaled glow
-            mosaicCtx.save();
-            mosaicCtx.globalAlpha = alpha;
-            mosaicCtx.fillStyle = boosted.css;
-            if (lum > 155) {
-              mosaicCtx.shadowColor = boosted.css;
-              mosaicCtx.shadowBlur = lerp(2, 9, (lum - 155) / 100);
-            }
-            mosaicCtx.fillText(ch, px, py);
-            mosaicCtx.restore();
-
-            // Volumetric depth z: brighter petal rims/centers forward, darker smoke wisps back + soft radial curve
-            const rxNorm = (px - mosaicW * 0.5) / (mosaicW * 0.5);
-            const ryNorm = (py - mosaicH * 0.5) / (mosaicH * 0.5);
-            const radialCurve = (1 - Math.min(1, rxNorm * rxNorm * 0.7 + ryNorm * ryNorm * 0.45)) * 75;
-            const lumDepth = (lum / 255 - 0.35) * 95;
-            const z = radialCurve + lumDepth;
-
-            // Store cell metadata for animated coalescing & true 3D rotation
-            const distFromHero = Math.hypot(px - cx, py - cy) / Math.hypot(cx, mosaicH - cy);
-            cells.push({
-              x: px - mosaicW * 0.5,
-              y: py - mosaicH * 0.5,
-              z,
-              ch,
-              color: boosted.css,
-              alpha,
-              lum,
-              delay: clamp01(distFromHero * 0.62 + Math.random() * 0.16),
-              sx: (px - cx) * 0.18 + (Math.random() - 0.5) * 40,
-              sy: (py - cy) * 0.18 + (Math.random() - 0.5) * 40,
-            });
+        for (let r = 0; r < rows; r++) {
+          const offsetX = (r % 2) * (cellW * 0.5);
+          for (let col = -1; col <= cols; col++) {
+            const x = col * cellW + offsetX + cellW * 0.5;
+            const y = r * cellH + cellH * 0.5;
+            // Crisp white text (tinted by vertex colors & material color)
+            g.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            g.fillText(phrase, x, y);
           }
         }
 
-        mosaicReady = true;
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.anisotropy = 4;
+        tex.needsUpdate = true;
+        return tex;
       }
 
-      refImg = new Image();
-      refImg.onload = () => buildMosaic(refImg);
-      refImg.src = './lily-ref.jpg';
+      const lilyTextTex = createTextTexture('i love you', 5, 28);
+      const foliageTextTex = createTextTexture('i love you', 4, 20);
 
-      // --- Subtle background stars ---
-      const stars = Array.from({ length: 65 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: Math.random() * 1.1 + 0.25,
-        alpha: Math.random() * 0.2 + 0.04,
-        twinkle: Math.random() * Math.PI * 2,
-      }));
+      // --- Master Bouquet Group ---
+      const bouquetGroup = new THREE.Group();
+      scene.add(bouquetGroup);
 
-      // --- Celebratory Fireworks System ---
-      const FIREWORK_PALETTES = [
+      // Track materials whose opacity fades during choreography
+      const fadeMaterials = [];
+
+      // Parametric 3D Lily Petal BufferGeometry with Vertex Color Gradients
+      function createPetalGeometry(length, maxWidth, archHeight, cupDepth, tipCurl, isInner) {
+        const uSegs = 28;
+        const vSegs = 14;
+        const positions = [];
+        const uvs = [];
+        const colors = [];
+        const indices = [];
+
+        const cCore = new THREE.Color(isInner ? '#fff5f8' : '#ffe0ea');
+        const cMid = new THREE.Color(isInner ? '#ff9ebb' : '#e882a6');
+        const cTip = new THREE.Color(isInner ? '#ffe0ea' : '#c95c80');
+        const cRim = new THREE.Color('#fff5f8');
+        const tmpColor = new THREE.Color();
+
+        for (let iu = 0; iu <= uSegs; iu++) {
+          const u = iu / uSegs;
+          // Natural pointed lily petal width profile
+          const halfW = Math.pow(Math.sin(Math.pow(u, 0.68) * Math.PI), 0.9) * maxWidth;
+          // Arching spine with recurved graceful tip
+          const r = u * length;
+          const ySpine = Math.sin(u * Math.PI * 0.78) * archHeight - Math.pow(u, 2.35) * tipCurl;
+
+          for (let iv = 0; iv <= vSegs; iv++) {
+            const vNorm = (iv / vSegs) * 2 - 1; // -1 to +1
+            const x = vNorm * halfW;
+            // Cupped bowl curvature across width
+            const yCup = (1 - vNorm * vNorm) * -cupDepth * Math.sin(u * Math.PI);
+            const y = ySpine + yCup;
+            const z = r;
+
+            positions.push(x, y, z);
+            uvs.push(iv / vSegs, u * 1.4);
+
+            // Color gradient along petal length + luminous ivory rim highlight
+            if (u < 0.45) {
+              tmpColor.copy(cCore).lerp(cMid, u / 0.45);
+            } else {
+              tmpColor.copy(cMid).lerp(cTip, (u - 0.45) / 0.55);
+            }
+            const rimFactor = Math.pow(Math.abs(vNorm), 3.2) * 0.65 + (u > 0.85 ? (u - 0.85) * 2.5 : 0);
+            tmpColor.lerp(cRim, Math.min(1, rimFactor));
+
+            colors.push(tmpColor.r, tmpColor.g, tmpColor.b);
+          }
+        }
+
+        for (let iu = 0; iu < uSegs; iu++) {
+          for (let iv = 0; iv < vSegs; iv++) {
+            const a = iu * (vSegs + 1) + iv;
+            const b = a + 1;
+            const c = (iu + 1) * (vSegs + 1) + iv;
+            const d = c + 1;
+            indices.push(a, c, b);
+            indices.push(b, c, d);
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // Build Hero 3D Lily Bloom (6 overlapping curved petals + 6 stamens + pistil)
+      function createBloom(scale = 1, position = new THREE.Vector3(), rotation = new THREE.Euler()) {
+        const bloom = new THREE.Group();
+        bloom.scale.setScalar(scale);
+        bloom.position.copy(position);
+        bloom.rotation.copy(rotation);
+
+        const outerGeo = createPetalGeometry(2.55, 0.72, 1.05, 0.24, 1.12, false);
+        const innerGeo = createPetalGeometry(2.38, 0.64, 1.28, 0.2, 0.82, true);
+
+        const outerMat = new THREE.MeshBasicMaterial({
+          map: lilyTextTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.92,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const innerMat = new THREE.MeshBasicMaterial({
+          map: lilyTextTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.95,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        fadeMaterials.push({ mat: outerMat, base: 0.92 });
+        fadeMaterials.push({ mat: innerMat, base: 0.95 });
+
+        for (let i = 0; i < 6; i++) {
+          const isInner = i % 2 === 1;
+          const mesh = new THREE.Mesh(isInner ? innerGeo : outerGeo, isInner ? innerMat : outerMat);
+          mesh.rotation.y = (i / 6) * Math.PI * 2;
+          mesh.rotation.x = isInner ? -0.18 : 0.02;
+          bloom.add(mesh);
+        }
+
+        // Subtle luminous heart glow inside the flower throat
+        const coreGlowMat = new THREE.SpriteMaterial({
+          color: '#ffd1dc',
+          transparent: true,
+          opacity: 0.28,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const glowCanvas = document.createElement('canvas');
+        glowCanvas.width = 128;
+        glowCanvas.height = 128;
+        const gctx = glowCanvas.getContext('2d');
+        const grad = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        grad.addColorStop(0, 'rgba(255, 240, 224, 0.9)');
+        grad.addColorStop(0.4, 'rgba(255, 168, 198, 0.35)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, 128, 128);
+        coreGlowMat.map = new THREE.CanvasTexture(glowCanvas);
+        fadeMaterials.push({ mat: coreGlowMat, base: 0.28 });
+
+        const coreSprite = new THREE.Sprite(coreGlowMat);
+        coreSprite.position.set(0, 0.35, 0);
+        coreSprite.scale.set(2.2, 2.2, 1);
+        bloom.add(coreSprite);
+
+        // 6 delicate curving stamens + muted rose-brown anthers
+        const filMat = new THREE.MeshBasicMaterial({
+          color: '#f5e6c8',
+          transparent: true,
+          opacity: 0.85,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const antherMat = new THREE.MeshBasicMaterial({
+          color: '#b06d5c',
+          transparent: true,
+          opacity: 0.92,
+        });
+        fadeMaterials.push({ mat: filMat, base: 0.85 });
+        fadeMaterials.push({ mat: antherMat, base: 0.92 });
+
+        const antherGeo = new THREE.CapsuleGeometry(0.055, 0.16, 6, 10);
+
+        for (let s = 0; s < 6; s++) {
+          const ang = (s / 6) * Math.PI * 2 + 0.28;
+          const cosA = Math.cos(ang);
+          const sinA = Math.sin(ang);
+          const curve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, 0.05, 0),
+            new THREE.Vector3(cosA * 0.22, 0.85, sinA * 0.22),
+            new THREE.Vector3(cosA * 0.56, 1.58, sinA * 0.56),
+            new THREE.Vector3(cosA * 0.78, 1.88, sinA * 0.78),
+          ]);
+          const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.018, 6, false), filMat);
+          bloom.add(tube);
+
+          const anther = new THREE.Mesh(antherGeo, antherMat);
+          anther.position.set(cosA * 0.78, 1.88, sinA * 0.78);
+          anther.rotation.set(sinA * 0.7, ang, Math.PI * 0.42);
+          bloom.add(anther);
+        }
+
+        return bloom;
+      }
+
+      // Main Hero Bloom
+      const heroBloom = createBloom(1.0, new THREE.Vector3(0, 0.85, 0), new THREE.Euler(0.18, 0.2, 0));
+      bouquetGroup.add(heroBloom);
+
+      // Secondary tilted lily bloom (bottom-left accent)
+      const leftBloom = createBloom(0.68, new THREE.Vector3(-1.55, -0.55, 0.65), new THREE.Euler(0.55, -0.6, 0.48));
+      bouquetGroup.add(leftBloom);
+
+      // Sleek slender curving 3D stems (sage -> deep emerald)
+      const stemMat = new THREE.MeshBasicMaterial({
+        map: foliageTextTex,
+        color: '#6ca37e',
+        transparent: true,
+        opacity: 0.86,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      fadeMaterials.push({ mat: stemMat, base: 0.86 });
+
+      const mainStemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.85, 0),
+        new THREE.Vector3(0.12, -0.5, -0.1),
+        new THREE.Vector3(-0.08, -2.0, 0.06),
+        new THREE.Vector3(0, -3.55, 0),
+      ]);
+      bouquetGroup.add(new THREE.Mesh(new THREE.TubeGeometry(mainStemCurve, 28, 0.09, 10, false), stemMat));
+
+      const leftStemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.55, -0.55, 0.65),
+        new THREE.Vector3(-0.95, -1.6, 0.4),
+        new THREE.Vector3(-0.35, -2.65, 0.12),
+        new THREE.Vector3(-0.02, -3.5, 0),
+      ]);
+      bouquetGroup.add(new THREE.Mesh(new THREE.TubeGeometry(leftStemCurve, 22, 0.068, 8, false), stemMat));
+
+      // Pointed arching 3D leaves sweeping out from the stem
+      const leafGeo = createPetalGeometry(2.15, 0.34, 0.52, 0.08, 0.92, false);
+      const leafMat = new THREE.MeshBasicMaterial({
+        map: foliageTextTex,
+        color: '#7a9e7e',
+        transparent: true,
+        opacity: 0.84,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      fadeMaterials.push({ mat: leafMat, base: 0.84 });
+
+      const leafConfigs = [
+        { pos: [0.05, -0.75, -0.05], rot: [-0.2, 0.6, 0.15], scale: 1.0 },
+        { pos: [-0.04, -1.35, 0.02], rot: [-0.15, -1.8, -0.12], scale: 1.08 },
+        { pos: [0.02, -1.95, 0.05], rot: [-0.12, 2.35, 0.1], scale: 0.92 },
+        { pos: [-0.05, -2.35, 0.03], rot: [-0.1, -0.55, -0.08], scale: 0.86 },
+      ];
+      leafConfigs.forEach((cfg) => {
+        const leaf = new THREE.Mesh(leafGeo, leafMat);
+        leaf.position.set(...cfg.pos);
+        leaf.rotation.set(...cfg.rot);
+        leaf.scale.setScalar(cfg.scale);
+        bouquetGroup.add(leaf);
+      });
+
+      // --- Converging 3D Particle Cloud (flies inward onto the lily during 0s–4.2s) ---
+      const particleCount = 1600;
+      const startPos = new Float32Array(particleCount * 3);
+      const endPos = new Float32Array(particleCount * 3);
+      const currPos = new Float32Array(particleCount * 3);
+      const pColors = new Float32Array(particleCount * 3);
+
+      const palette = [
+        new THREE.Color('#fff5f8'),
+        new THREE.Color('#ffe0ea'),
+        new THREE.Color('#ff9ebb'),
+        new THREE.Color('#f5e6c8'),
+        new THREE.Color('#7a9e7e'),
+      ];
+
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        // Start scattered widely in 3D space
+        const rStart = 4.5 + Math.random() * 9.5;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        startPos[i3] = rStart * Math.sin(phi) * Math.cos(theta);
+        startPos[i3 + 1] = rStart * Math.cos(phi);
+        startPos[i3 + 2] = rStart * Math.sin(phi) * Math.sin(theta);
+
+        // End tightly hugging the 3D lily volume
+        const rEnd = 0.35 + Math.random() * 2.4;
+        const angE = Math.random() * Math.PI * 2;
+        endPos[i3] = Math.cos(angE) * rEnd;
+        endPos[i3 + 1] = -1.2 + Math.random() * 3.6;
+        endPos[i3 + 2] = Math.sin(angE) * rEnd;
+
+        currPos[i3] = startPos[i3];
+        currPos[i3 + 1] = startPos[i3 + 1];
+        currPos[i3 + 2] = startPos[i3 + 2];
+
+        const col = palette[Math.floor(Math.random() * palette.length)];
+        pColors[i3] = col.r;
+        pColors[i3 + 1] = col.g;
+        pColors[i3 + 2] = col.b;
+      }
+
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(currPos, 3));
+      particleGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+      const particleMat = new THREE.PointsMaterial({
+        size: 0.045,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const particles = new THREE.Points(particleGeo, particleMat);
+      scene.add(particles);
+
+      // --- 2D Fireworks Overlay Canvas ---
+      function resizeAll() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(width, height);
+
+        fwCanvas.width = Math.floor(width * dpr);
+        fwCanvas.height = Math.floor(height * dpr);
+        fwCanvas.style.width = `${width}px`;
+        fwCanvas.style.height = `${height}px`;
+        fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeAll);
+      resizeAll();
+
+      const FW_PALETTES = [
         ['#f5e6c8', '#ffd89b', '#fff8eb'], // champagne gold
-        ['#ffe0ea', '#f3a6bc', '#fff5f8'], // lily pearl & blush
-        ['#e5b17a', '#f5e6c8', '#ffd1a6'], // warm amber & champagne
-        ['#f8c6d4', '#fff5f8', '#d47392'], // dusty rose & ivory
+        ['#ffe0ea', '#ff9ebb', '#fff5f8'], // pearl & blush
+        ['#e5b17a', '#f5e6c8', '#ffd1a6'], // warm amber
+        ['#f8c6d4', '#fff5f8', '#c95c80'], // dusty rose
       ];
 
       let rockets = [];
       let sparks = [];
-      let fireworkTimer = 0;
+      let fwTimer = 0;
 
       function launchRocket(customX) {
         const x = customX !== undefined ? customX : width * (0.14 + Math.random() * 0.72);
         const targetY = height * (0.14 + Math.random() * 0.34);
-        const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+        const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
         rockets.push({
           x,
           y: height + 10,
           vx: (Math.random() - 0.5) * 44,
           vy: -(350 + Math.random() * 145),
           targetY,
-          palette,
+          pal,
           trail: [],
         });
       }
@@ -414,15 +671,14 @@
         const count = 48 + Math.floor(Math.random() * 34);
         const speedBase = 92 + Math.random() * 90;
         for (let i = 0; i < count; i++) {
-          const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
-          const speed = speedBase * (0.45 + Math.random() * 0.65);
-          const color = r.palette[Math.floor(Math.random() * r.palette.length)];
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+          const spd = speedBase * (0.45 + Math.random() * 0.65);
           sparks.push({
             x: r.x,
             y: r.y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            color,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: r.pal[Math.floor(Math.random() * r.pal.length)],
             life: 1,
             decay: 0.38 + Math.random() * 0.32,
             size: 1.2 + Math.random() * 1.8,
@@ -432,15 +688,14 @@
         }
       }
 
-      function updateAndDrawFireworks(dt, active) {
+      function updateFireworks(dt, active) {
+        fwCtx.clearRect(0, 0, width, height);
         if (active) {
-          fireworkTimer -= dt;
-          if (fireworkTimer <= 0) {
+          fwTimer -= dt;
+          if (fwTimer <= 0) {
             launchRocket();
-            if (Math.random() > 0.62) {
-              setTimeout(() => launchRocket(), 180 + Math.random() * 240);
-            }
-            fireworkTimer = 0.75 + Math.random() * 0.9;
+            if (Math.random() > 0.62) setTimeout(() => launchRocket(), 180 + Math.random() * 240);
+            fwTimer = 0.75 + Math.random() * 0.9;
           }
         }
 
@@ -448,40 +703,35 @@
           const r = rockets[i];
           r.trail.push({ x: r.x, y: r.y });
           if (r.trail.length > 9) r.trail.shift();
-
           r.x += r.vx * dt;
           r.y += r.vy * dt;
           r.vy += 120 * dt;
 
           for (let j = 0; j < r.trail.length; j++) {
             const p = r.trail[j];
-            const a = (j / r.trail.length) * 0.42;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 232, 214, ${a})`;
-            ctx.fill();
+            fwCtx.beginPath();
+            fwCtx.arc(p.x, p.y, 1.4, 0, Math.PI * 2);
+            fwCtx.fillStyle = `rgba(255, 232, 214, ${(j / r.trail.length) * 0.42})`;
+            fwCtx.fill();
           }
-
           if (r.y <= r.targetY || r.vy >= -25) {
             explodeRocket(r);
             rockets.splice(i, 1);
           }
         }
 
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        fwCtx.save();
+        fwCtx.globalCompositeOperation = 'lighter';
         for (let i = sparks.length - 1; i >= 0; i--) {
           const s = sparks[i];
           s.trail.push({ x: s.x, y: s.y });
           if (s.trail.length > 7) s.trail.shift();
-
           s.vx *= Math.pow(0.28, dt);
           s.vy *= Math.pow(0.28, dt);
           s.vy += 68 * dt;
           s.x += s.vx * dt;
           s.y += s.vy * dt;
           s.life -= s.decay * dt;
-
           if (s.life <= 0) {
             sparks.splice(i, 1);
             continue;
@@ -491,24 +741,21 @@
           const alpha = clamp01(s.life) * twinkle;
 
           if (s.trail.length > 1) {
-            ctx.beginPath();
-            ctx.moveTo(s.trail[0].x, s.trail[0].y);
-            for (let j = 1; j < s.trail.length; j++) {
-              ctx.lineTo(s.trail[j].x, s.trail[j].y);
-            }
-            ctx.strokeStyle = s.color;
-            ctx.globalAlpha = alpha * 0.36;
-            ctx.lineWidth = s.size * 0.8;
-            ctx.stroke();
+            fwCtx.beginPath();
+            fwCtx.moveTo(s.trail[0].x, s.trail[0].y);
+            for (let j = 1; j < s.trail.length; j++) fwCtx.lineTo(s.trail[j].x, s.trail[j].y);
+            fwCtx.strokeStyle = s.color;
+            fwCtx.globalAlpha = alpha * 0.36;
+            fwCtx.lineWidth = s.size * 0.8;
+            fwCtx.stroke();
           }
-
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size * (0.55 + 0.45 * alpha), 0, Math.PI * 2);
-          ctx.fillStyle = s.color;
-          ctx.globalAlpha = alpha * 0.9;
-          ctx.fill();
+          fwCtx.beginPath();
+          fwCtx.arc(s.x, s.y, s.size * (0.55 + 0.45 * alpha), 0, Math.PI * 2);
+          fwCtx.fillStyle = s.color;
+          fwCtx.globalAlpha = alpha * 0.9;
+          fwCtx.fill();
         }
-        ctx.restore();
+        fwCtx.restore();
       }
 
       // --- Main Animation Loop ---
@@ -522,79 +769,94 @@
         launchedInitialBurst = false;
         rockets = [];
         sparks = [];
-        fireworkTimer = 0.25;
+        fwTimer = 0.25;
+        openingHero.style.opacity = '0';
         birthdayOverlay.style.opacity = '0';
         birthdayOverlay.style.transform = 'scale(0.88) translateY(14px)';
         replayBtn.classList.remove('visible');
-        statusText.textContent = 'phase_01 :: focus';
+        statusText.textContent = 'phase_01 :: convergence';
       }
 
       replayBtn.addEventListener('click', resetAnimation);
 
-      function render(now) {
+      function animate(now) {
+        requestAnimationFrame(animate);
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
         const elapsed = (now - startTime) / 1000;
 
-        // 1. Pure black deep background (#050507)
-        ctx.fillStyle = '#050507';
-        ctx.fillRect(0, 0, width, height);
+        let lilyFade = 1;
+        let fwActive = false;
 
-        // Subtle stars
-        for (let i = 0; i < stars.length; i++) {
-          const st = stars[i];
-          const a = st.alpha * (0.65 + 0.35 * Math.sin(elapsed * 1.2 + st.twinkle));
-          ctx.beginPath();
-          ctx.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 240, 244, ${a})`;
-          ctx.fill();
+        // 1. Opening close-up "i love you" fade
+        let heroAlpha = 0;
+        let heroScale = 1;
+        if (elapsed < 1.8) {
+          heroAlpha = easeOutCubic(clamp01(elapsed / 0.9));
+          heroScale = lerp(0.92, 1.04, elapsed / 1.8);
+        } else if (elapsed < 3.2) {
+          const outT = easeInOutCubic((elapsed - 1.8) / 1.4);
+          heroAlpha = 1 - outT;
+          heroScale = lerp(1.04, 0.42, outT);
         }
+        openingHero.style.opacity = heroAlpha.toFixed(3);
+        openingHero.style.transform = `scale(${heroScale.toFixed(4)})`;
 
-        // 2. Camera choreography
-        let camZoom = 1;
-        let lilyAlpha = 1;
-        let rotY = 0;
-        let rotX = 0;
-        let swayY = 0;
-        let fireworksActive = false;
+        // 2. Converging particles
+        const convT = easeInOutCubic(clamp01(elapsed / T_CONV_END));
+        const posAttr = particleGeo.getAttribute('position');
+        for (let i = 0; i < particleCount; i++) {
+          const i3 = i * 3;
+          posAttr.array[i3] = lerp(startPos[i3], endPos[i3], convT);
+          posAttr.array[i3 + 1] = lerp(startPos[i3 + 1], endPos[i3 + 1], convT);
+          posAttr.array[i3 + 2] = lerp(startPos[i3 + 2], endPos[i3 + 2], convT);
+        }
+        posAttr.needsUpdate = true;
 
-        if (elapsed < T_OPEN_END) {
-          camZoom = 2.6;
-          lilyAlpha = 0;
-          statusText.textContent = 'phase_01 :: focus';
-        } else if (elapsed < T_FORM_END) {
-          const t = easeInOutCubic((elapsed - T_OPEN_END) / (T_FORM_END - T_OPEN_END));
-          camZoom = lerp(2.6, 1.0, t);
-          lilyAlpha = easeOutCubic(clamp01((elapsed - T_OPEN_END) / 0.9));
-          rotY = lerp(-0.22, 0, t);
-          rotX = lerp(-0.04, 0, t);
-          statusText.textContent = 'phase_02 :: blooming';
-        } else if (elapsed < T_ROTATE_END) {
-          const t = elapsed - T_FORM_END;
-          camZoom = 1.0 + Math.sin(t * 0.65) * 0.02;
-          lilyAlpha = 1;
-          rotY = Math.sin(t * 0.72) * 0.48;          // smooth 3D Y-axis rotation
-          rotX = Math.sin(t * 0.48) * 0.09;          // subtle 3D X-axis tilt
-          swayY = Math.sin(t * 0.9) * 5;
-          statusText.textContent = 'phase_03 :: rotating';
+        // 3. Camera choreography & lily opacity
+        if (elapsed < T_CONV_END) {
+          const t = easeInOutCubic(elapsed / T_CONV_END);
+          const angle = lerp(-0.8, 0.15, t);
+          const radius = lerp(2.2, 7.2, t);
+          const camY = lerp(1.1, 2.35, t);
+          camera.position.set(Math.sin(angle) * radius, camY, Math.cos(angle) * radius);
+          camera.lookAt(0, 0.05, 0);
+          lilyFade = easeOutCubic(clamp01((elapsed - 0.8) / 2.6));
+          particleMat.opacity = lerp(0.85, 0.25, t);
+          statusText.textContent = 'phase_01 :: convergence';
+        } else if (elapsed < T_ORBIT_END) {
+          const t = elapsed - T_CONV_END;
+          const dur = T_ORBIT_END - T_CONV_END;
+          const p = t / dur;
+          // Slow 3D orbit with gentle close-up glide to read micro-typography
+          const angle = 0.15 + t * 0.42;
+          const radius = lerp(7.2, 5.2, Math.sin(p * Math.PI));
+          const camY = 2.35 + Math.sin(t * 0.65) * 0.75;
+          camera.position.set(Math.sin(angle) * radius, camY, Math.cos(angle) * radius);
+          camera.lookAt(0, 0.15, 0);
+          lilyFade = 1;
+          particleMat.opacity = 0.22;
+          statusText.textContent = 'phase_02 :: 3d_orbit';
         } else {
-          const revealT = clamp01((elapsed - T_ROTATE_END) / T_REVEAL_DUR);
-          const easedReveal = easeInOutCubic(revealT);
-          camZoom = lerp(1.0, 0.84, easedReveal);
-          lilyAlpha = lerp(1.0, 0.34, easedReveal);
-          rotY = Math.sin(elapsed * 0.42) * 0.36;
-          rotX = Math.sin(elapsed * 0.32) * 0.06;
-          swayY = Math.sin(elapsed * 0.7) * 4;
-          fireworksActive = true;
-          statusText.textContent = 'phase_04 :: happy_21st';
+          const revealT = clamp01((elapsed - T_ORBIT_END) / T_REVEAL_DUR);
+          const eased = easeInOutCubic(revealT);
+          const angle = 0.15 + (elapsed - T_CONV_END) * 0.24;
+          const radius = lerp(7.2, 11.4, eased);
+          const camY = lerp(2.35, 1.85, eased);
+          camera.position.set(Math.sin(angle) * radius, camY, Math.cos(angle) * radius);
+          camera.lookAt(0, 0.0, 0);
+          lilyFade = lerp(1.0, 0.34, eased);
+          particleMat.opacity = lerp(0.22, 0.12, eased);
+          fwActive = true;
+          statusText.textContent = 'phase_03 :: happy_21st';
 
-          const textT = easeOutQuart(clamp01((elapsed - T_ROTATE_END - 0.35) / 2.0));
+          const textT = easeOutQuart(clamp01((elapsed - T_ORBIT_END - 0.35) / 2.0));
           birthdayOverlay.style.opacity = textT.toFixed(3);
-          const scale = lerp(0.88, 1, textT);
+          const sc = lerp(0.88, 1, textT);
           const ty = lerp(16, 0, textT);
-          birthdayOverlay.style.transform = `scale(${scale.toFixed(4)}) translateY(${ty.toFixed(2)}px)`;
+          birthdayOverlay.style.transform = `scale(${sc.toFixed(4)}) translateY(${ty.toFixed(2)}px)`;
 
-          if (!launchedInitialBurst && elapsed > T_ROTATE_END + 0.15) {
+          if (!launchedInitialBurst && elapsed > T_ORBIT_END + 0.15) {
             launchedInitialBurst = true;
             launchRocket(width * 0.26);
             setTimeout(() => launchRocket(width * 0.74), 220);
@@ -606,98 +868,19 @@
           }
         }
 
-        // 3. Fireworks behind Birthday overlay
-        updateAndDrawFireworks(dt, fireworksActive);
-
-        // 4. Draw Pixel-Sampled Lily Mosaic with True 3D Volumetric Rotation
-        if (mosaicReady && lilyAlpha > 0.005) {
-          const fitScale = Math.min((height * 0.94) / mosaicH, (width * 0.92) / mosaicW);
-          const drawScale = fitScale * camZoom;
-          const centerX = width * 0.5;
-          const centerY = height * 0.5 + swayY;
-
-          const cosY = Math.cos(rotY);
-          const sinY = Math.sin(rotY);
-          const cosX = Math.cos(rotX);
-          const sinX = Math.sin(rotX);
-          const perspective = 860;
-          const isForming = elapsed >= T_OPEN_END && elapsed < T_FORM_END - 0.35;
-          const formProgress = isForming
-            ? (elapsed - T_OPEN_END) / (T_FORM_END - 0.35 - T_OPEN_END)
-            : 1;
-
-          ctx.save();
-          ctx.translate(centerX, centerY);
-          ctx.font = `600 ${(9.8 * drawScale).toFixed(2)}px 'JetBrains Mono', monospace`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-
-          for (let i = 0; i < cells.length; i++) {
-            const c = cells[i];
-            let localT = 1;
-            let bx = c.x;
-            let by = c.y;
-            let bz = c.z;
-
-            if (isForming) {
-              localT = easeOutCubic(clamp01((formProgress - c.delay * 0.55) / 0.55));
-              if (localT <= 0.01) continue;
-              bx = lerp(c.sx, c.x, localT);
-              by = lerp(c.sy, c.y, localT);
-              bz = c.z * localT;
-            }
-
-            // True 3D rotation around Y-axis then X-axis
-            const x1 = bx * cosY - bz * sinY;
-            const z1 = bx * sinY + bz * cosY;
-            const y2 = by * cosX - z1 * sinX;
-            const z2 = by * sinX + z1 * cosX;
-
-            const pScale = perspective / (perspective + z2);
-            const depthAlpha = clamp01(lerp(0.68, 1.08, (z2 + 160) / 320));
-            const alpha = c.alpha * localT * lilyAlpha * depthAlpha;
-            if (alpha <= 0.02) continue;
-
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = c.color;
-            ctx.fillText(c.ch, x1 * pScale * drawScale, y2 * pScale * drawScale);
-          }
-
-          ctx.restore();
+        // Apply fade to all bouquet materials
+        for (let i = 0; i < fadeMaterials.length; i++) {
+          fadeMaterials[i].mat.opacity = fadeMaterials[i].base * lilyFade;
         }
 
-        // 5. Phase 1: Close-up "i love you" hero text
-        let heroAlpha = 0;
-        let heroScale = 1;
-        if (elapsed < T_OPEN_END) {
-          heroAlpha = easeOutCubic(clamp01(elapsed / 1.0));
-          heroScale = lerp(0.92, 1.04, easeInOutCubic(elapsed / T_OPEN_END));
-        } else if (elapsed < T_OPEN_END + 1.2) {
-          const outT = (elapsed - T_OPEN_END) / 1.2;
-          heroAlpha = 1 - easeInOutCubic(outT);
-          heroScale = lerp(1.04, 0.38, easeInOutCubic(outT));
-        }
+        // Subtle organic floating sway on the whole 3D bouquet
+        bouquetGroup.position.y = Math.sin(elapsed * 0.9) * 0.08;
 
-        if (heroAlpha > 0.01) {
-          const fontSize = clamp01(width / 1200) * 18 + 26;
-          ctx.save();
-          ctx.translate(width * 0.5, height * 0.5);
-          ctx.scale(heroScale, heroScale);
-          ctx.globalAlpha = heroAlpha;
-          ctx.font = `400 ${fontSize}px 'JetBrains Mono', monospace`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#fff5f8';
-          ctx.shadowColor = 'rgba(243, 166, 188, 0.8)';
-          ctx.shadowBlur = 24;
-          ctx.fillText('i love you', 0, 0);
-          ctx.restore();
-        }
-
-        requestAnimationFrame(render);
+        renderer.render(scene, camera);
+        updateFireworks(dt, fwActive);
       }
 
-      requestAnimationFrame(render);
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
