@@ -343,11 +343,19 @@
             mosaicCtx.fillText(ch, px, py);
             mosaicCtx.restore();
 
-            // Store lightweight subset metadata for animated coalescing phase
+            // Volumetric depth z: brighter petal rims/centers forward, darker smoke wisps back + soft radial curve
+            const rxNorm = (px - mosaicW * 0.5) / (mosaicW * 0.5);
+            const ryNorm = (py - mosaicH * 0.5) / (mosaicH * 0.5);
+            const radialCurve = (1 - Math.min(1, rxNorm * rxNorm * 0.7 + ryNorm * ryNorm * 0.45)) * 75;
+            const lumDepth = (lum / 255 - 0.35) * 95;
+            const z = radialCurve + lumDepth;
+
+            // Store cell metadata for animated coalescing & true 3D rotation
             const distFromHero = Math.hypot(px - cx, py - cy) / Math.hypot(cx, mosaicH - cy);
             cells.push({
               x: px - mosaicW * 0.5,
               y: py - mosaicH * 0.5,
+              z,
               ch,
               color: boosted.css,
               alpha,
@@ -545,8 +553,8 @@
         // 2. Camera choreography
         let camZoom = 1;
         let lilyAlpha = 1;
-        let swayAngle = 0;
-        let swayXScale = 1;
+        let rotY = 0;
+        let rotX = 0;
         let swayY = 0;
         let fireworksActive = false;
 
@@ -558,23 +566,25 @@
           const t = easeInOutCubic((elapsed - T_OPEN_END) / (T_FORM_END - T_OPEN_END));
           camZoom = lerp(2.6, 1.0, t);
           lilyAlpha = easeOutCubic(clamp01((elapsed - T_OPEN_END) / 0.9));
+          rotY = lerp(-0.22, 0, t);
+          rotX = lerp(-0.04, 0, t);
           statusText.textContent = 'phase_02 :: blooming';
         } else if (elapsed < T_ROTATE_END) {
           const t = elapsed - T_FORM_END;
-          camZoom = 1.0 + Math.sin(t * 0.65) * 0.022;
+          camZoom = 1.0 + Math.sin(t * 0.65) * 0.02;
           lilyAlpha = 1;
-          swayAngle = Math.sin(t * 0.6) * 0.032;
-          swayXScale = 1 - Math.abs(Math.sin(t * 0.5)) * 0.06; // subtle 3D perspective sway
-          swayY = Math.sin(t * 0.95) * 6;
-          statusText.textContent = 'phase_03 :: luminous';
+          rotY = Math.sin(t * 0.72) * 0.48;          // smooth 3D Y-axis rotation
+          rotX = Math.sin(t * 0.48) * 0.09;          // subtle 3D X-axis tilt
+          swayY = Math.sin(t * 0.9) * 5;
+          statusText.textContent = 'phase_03 :: rotating';
         } else {
           const revealT = clamp01((elapsed - T_ROTATE_END) / T_REVEAL_DUR);
           const easedReveal = easeInOutCubic(revealT);
           camZoom = lerp(1.0, 0.84, easedReveal);
           lilyAlpha = lerp(1.0, 0.34, easedReveal);
-          swayAngle = Math.sin(elapsed * 0.45) * 0.024;
-          swayXScale = 1 - Math.abs(Math.sin(elapsed * 0.38)) * 0.04;
-          swayY = Math.sin(elapsed * 0.7) * 5;
+          rotY = Math.sin(elapsed * 0.42) * 0.36;
+          rotX = Math.sin(elapsed * 0.32) * 0.06;
+          swayY = Math.sin(elapsed * 0.7) * 4;
           fireworksActive = true;
           statusText.textContent = 'phase_04 :: happy_21st';
 
@@ -599,57 +609,61 @@
         // 3. Fireworks behind Birthday overlay
         updateAndDrawFireworks(dt, fireworksActive);
 
-        // 4. Draw Pixel-Sampled Lily Mosaic
+        // 4. Draw Pixel-Sampled Lily Mosaic with True 3D Volumetric Rotation
         if (mosaicReady && lilyAlpha > 0.005) {
           const fitScale = Math.min((height * 0.94) / mosaicH, (width * 0.92) / mosaicW);
           const drawScale = fitScale * camZoom;
           const centerX = width * 0.5;
           const centerY = height * 0.5 + swayY;
 
-          if (elapsed >= T_OPEN_END && elapsed < T_FORM_END - 0.4) {
-            // Animated coalescing pass: cells shimmer and flow tightly into place
-            const formProgress = (elapsed - T_OPEN_END) / (T_FORM_END - 0.4 - T_OPEN_END);
-            ctx.save();
-            ctx.translate(centerX, centerY);
-            ctx.scale(drawScale, drawScale);
-            ctx.font = `600 9.8px 'JetBrains Mono', monospace`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
+          const cosY = Math.cos(rotY);
+          const sinY = Math.sin(rotY);
+          const cosX = Math.cos(rotX);
+          const sinX = Math.sin(rotX);
+          const perspective = 860;
+          const isForming = elapsed >= T_OPEN_END && elapsed < T_FORM_END - 0.35;
+          const formProgress = isForming
+            ? (elapsed - T_OPEN_END) / (T_FORM_END - 0.35 - T_OPEN_END)
+            : 1;
 
-            for (let i = 0; i < cells.length; i++) {
-              const c = cells[i];
-              const localT = easeOutCubic(clamp01((formProgress - c.delay * 0.55) / 0.55));
+          ctx.save();
+          ctx.translate(centerX, centerY);
+          ctx.font = `600 ${(9.8 * drawScale).toFixed(2)}px 'JetBrains Mono', monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          for (let i = 0; i < cells.length; i++) {
+            const c = cells[i];
+            let localT = 1;
+            let bx = c.x;
+            let by = c.y;
+            let bz = c.z;
+
+            if (isForming) {
+              localT = easeOutCubic(clamp01((formProgress - c.delay * 0.55) / 0.55));
               if (localT <= 0.01) continue;
-              const x = lerp(c.sx, c.x, localT);
-              const y = lerp(c.sy, c.y, localT);
-              ctx.globalAlpha = c.alpha * localT * lilyAlpha;
-              ctx.fillStyle = c.color;
-              ctx.fillText(c.ch, x, y);
-            }
-            ctx.restore();
-          } else {
-            // Ultra-crisp 60fps pre-rendered mosaic pass with 3D sway & shimmering light wave
-            ctx.save();
-            ctx.translate(centerX, centerY);
-            ctx.rotate(swayAngle);
-            ctx.scale(swayXScale * drawScale, drawScale);
-            ctx.globalAlpha = lilyAlpha;
-            ctx.drawImage(mosaicCanvas, -mosaicW * 0.5, -mosaicH * 0.5, mosaicW, mosaicH);
-
-            // Subtle shimmering brightness wave across the petals
-            if (lilyAlpha > 0.25) {
-              const waveY = ((elapsed * 0.22) % 1.6 - 0.3) * mosaicH - mosaicH * 0.5;
-              const waveGrad = ctx.createLinearGradient(0, waveY - 110, 0, waveY + 110);
-              waveGrad.addColorStop(0, 'rgba(255, 240, 245, 0)');
-              waveGrad.addColorStop(0.5, 'rgba(255, 232, 242, 0.14)');
-              waveGrad.addColorStop(1, 'rgba(255, 240, 245, 0)');
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.fillStyle = waveGrad;
-              ctx.fillRect(-mosaicW * 0.5, -mosaicH * 0.5, mosaicW, mosaicH);
+              bx = lerp(c.sx, c.x, localT);
+              by = lerp(c.sy, c.y, localT);
+              bz = c.z * localT;
             }
 
-            ctx.restore();
+            // True 3D rotation around Y-axis then X-axis
+            const x1 = bx * cosY - bz * sinY;
+            const z1 = bx * sinY + bz * cosY;
+            const y2 = by * cosX - z1 * sinX;
+            const z2 = by * sinX + z1 * cosX;
+
+            const pScale = perspective / (perspective + z2);
+            const depthAlpha = clamp01(lerp(0.68, 1.08, (z2 + 160) / 320));
+            const alpha = c.alpha * localT * lilyAlpha * depthAlpha;
+            if (alpha <= 0.02) continue;
+
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = c.color;
+            ctx.fillText(c.ch, x1 * pScale * drawScale, y2 * pScale * drawScale);
           }
+
+          ctx.restore();
         }
 
         // 5. Phase 1: Close-up "i love you" hero text
